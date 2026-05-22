@@ -77,18 +77,25 @@
     </div>
 
     <script>
-        const button = document.getElementById("button");
-        const display = document.getElementById("count");
+    const button = document.getElementById("button");
+    const display = document.getElementById("count");
 
-        // 1. CHANGE THIS KEY to a random mix of letters/numbers so it's private to you two!
-        const TOPIC_ID = "panicfungus_vape_counter_9872"; 
+    // 1. CHOOSE YOUR UNIQUE SECRET TOPIC NAME
+    const TOPIC_ID = "panicfungus_vape_counter_9872"; 
 
-        let count = 0;
+    let count = 0;
 
-        // 2. LISTEN FOR UPDATES (He keeps this open, or you both do)
-        const eventSource = new EventSource(`https://ntfy.sh{TOPIC_ID}/sse`);
-        eventSource.onmessage = (event) => {
-            const newCount = parseInt(event.data);
+    // 2. LISTEN FOR UPDATES
+    const eventSource = new EventSource(`https://ntfy.sh{TOPIC_ID}/sse`);
+    
+    eventSource.onmessage = (event) => {
+        // Parse the incoming JSON data from ntfy
+        const parsedData = JSON.parse(event.data);
+        
+        // Only update if the event type is an actual "message"
+        if (parsedData.event === "message") {
+            const newCount = parseInt(parsedData.message);
+            
             if (!isNaN(newCount)) {
                 count = newCount;
                 display.innerText = count;
@@ -97,20 +104,22 @@
                 display.style.transform = 'scale(1.1)';
                 setTimeout(() => display.style.transform = 'scale(1)', 100);
             }
-        };
+        }
+    };
 
-        // 3. SEND UPDATES (When you click the button)
-        button.addEventListener('click', () => {
-            count++;
-            display.innerText = count;
+    // 3. SEND UPDATES
+    button.addEventListener('click', () => {
+        count++;
+        display.innerText = count;
 
-            // Instantly broadcast the new number over the internet
-            fetch(`https://ntfy.sh{TOPIC_ID}`, {
-                method: 'POST',
-                body: count.toString()
-            });
+        // Broadcast the count globally
+        fetch(`https://ntfy.sh{TOPIC_ID}`, {
+            method: 'POST',
+            body: count.toString()
         });
-    </script>
+    });
+</script>
+
 </body>
 
 </html>
