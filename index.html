@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PanicFungus | Vape hit counter</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121214;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .counter-card {
+            background-color: #1c1c1e;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            border: 1px solid #2c2c2e;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #a1a1a6;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        #count {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #ff453a;
+            display: block;
+            margin: 20px 0;
+            transition: transform 0.1s ease;
+        }
+
+        #button {
+            background-color: #ff453a;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 12px rgba(255, 69, 58, 0.3);
+        }
+
+        #button:hover {
+            background-color: #ff5b52;
+            transform: translateY(-2px);
+        }
+
+        #button:active {
+            background-color: #da382f;
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="counter-card">
+        <h1>PanicFungus Vape Hit Counter</h1>
+        <span id="count">0</span>
+        <button id="button">HE TOOK A HIT</button>
+    </div>
+
+    <script>
+        const button = document.getElementById("button");
+        const display = document.getElementById("count");
+
+        // 1. CHANGE THIS KEY to a random mix of letters/numbers so it's private to you two!
+        const TOPIC_ID = "panicfungus_vape_counter_9872"; 
+
+        let count = 0;
+
+        // 2. LISTEN FOR UPDATES (He keeps this open, or you both do)
+        const eventSource = new EventSource(`https://ntfy.sh{TOPIC_ID}/sse`);
+        eventSource.onmessage = (event) => {
+            const newCount = parseInt(event.data);
+            if (!isNaN(newCount)) {
+                count = newCount;
+                display.innerText = count;
+                
+                // Pop animation
+                display.style.transform = 'scale(1.1)';
+                setTimeout(() => display.style.transform = 'scale(1)', 100);
+            }
+        };
+
+        // 3. SEND UPDATES (When you click the button)
+        button.addEventListener('click', () => {
+            count++;
+            display.innerText = count;
+
+            // Instantly broadcast the new number over the internet
+            fetch(`https://ntfy.sh{TOPIC_ID}`, {
+                method: 'POST',
+                body: count.toString()
+            });
+        });
+    </script>
+</body>
+
+</html>
